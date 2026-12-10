@@ -16,7 +16,7 @@
     "dev:mobile": "npm run start --workspace=apps/mobile"
   },
   "devDependencies": {
-    "turbo": "^2.0.0"
+    "turbo": "^2.9.14"
   },
   "engines": {
     "node": ">=18.0.0"
