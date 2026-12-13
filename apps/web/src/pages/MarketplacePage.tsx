@@ -1,5 +1,5 @@
 /**
- * Black Sheep — The Gate (Marketplace)
+ * Not Real Engine — Marketplace
  * 4-tab marketplace: Ready-Made Businesses, Websites & Apps, Tools & Assets, Custom AI Agents
  */
 
@@ -14,8 +14,9 @@ import {
   ChevronRight, Tag, Zap,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { API_BASE_URL } from '@/lib/apiBase'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3001/api'
+const API = API_BASE_URL
 
 // ─── Tab definitions ──────────────────────────────────────────────────────────
 
@@ -125,6 +126,20 @@ interface Listing {
   status: string
   created_at: string
 }
+
+const FALLBACK_LISTINGS: Listing[] = FEATURED.map((item, idx) => ({
+  id: `fallback-${idx + 1}`,
+  title: item.title,
+  description: item.niche,
+  niche: item.niche,
+  category: item.tags[0] || 'digital',
+  price: item.price,
+  monthly_revenue: item.monthly_revenue,
+  business_age: 'Preview',
+  tags: item.tags,
+  status: 'active',
+  created_at: new Date().toISOString(),
+}))
 
 // ─── Helper: tier badge colours ───────────────────────────────────────────────
 
@@ -386,9 +401,16 @@ function BusinessesTab() {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })
       const d = await r.json()
+      if (!r.ok) throw new Error(d.error || 'Failed to load listings')
       setListings(d.listings || [])
     } catch {
-      setListings([])
+      const query = search.trim().toLowerCase()
+      setListings(FALLBACK_LISTINGS.filter((listing) => {
+        const matchesCategory = category === 'all' || listing.category === category
+        const haystack = `${listing.title} ${listing.description} ${listing.niche} ${listing.tags.join(' ')}`.toLowerCase()
+        const matchesSearch = !query || haystack.includes(query)
+        return matchesCategory && matchesSearch
+      }))
     }
     setLoading(false)
   }, [category, search, token])
