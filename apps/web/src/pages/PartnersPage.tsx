@@ -1,3 +1,4 @@
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { CheckCircle, ArrowRight, ExternalLink, Shield, DollarSign, Megaphone } from 'lucide-react'
@@ -124,8 +125,8 @@ export default function PartnersPage() {
             to="/pricing"
             className="text-sm font-medium transition-colors"
             style={{ color: 'var(--fsi-text-muted, #9ca3af)' }}
-            onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-            onMouseLeave={e => (e.currentTarget.style.color = 'var(--fsi-text-muted, #9ca3af)')}
+            onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.color = '#fff')}
+            onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.color = 'var(--fsi-text-muted, #9ca3af)')}
           >
             Pricing
           </Link>
@@ -133,8 +134,8 @@ export default function PartnersPage() {
             to="/builder"
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all"
             style={{ background: '#F5B041', color: '#fff' }}
-            onMouseEnter={e => (e.currentTarget.style.background = '#3451d1')}
-            onMouseLeave={e => (e.currentTarget.style.background = '#F5B041')}
+            onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#3451d1')}
+            onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#F5B041')}
           >
             Start Building <ArrowRight size={14} />
           </Link>
@@ -233,8 +234,8 @@ export default function PartnersPage() {
                   to="/builder"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all"
                   style={{ background: '#F5B041', color: '#fff' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#3451d1')}
-                  onMouseLeave={e => (e.currentTarget.style.background = '#F5B041')}
+                  onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#3451d1')}
+                  onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#F5B041')}
                 >
                   Get Started <ArrowRight size={14} />
                 </Link>
@@ -372,8 +373,8 @@ export default function PartnersPage() {
           to="/builder"
           className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl text-base font-bold transition-all"
           style={{ background: '#F5B041', color: '#050505' }}
-          onMouseEnter={e => (e.currentTarget.style.background = '#e6a030')}
-          onMouseLeave={e => (e.currentTarget.style.background = '#F5B041')}
+          onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#e6a030')}
+          onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.background = '#F5B041')}
         >
           Start Building <ArrowRight size={18} />
         </Link>

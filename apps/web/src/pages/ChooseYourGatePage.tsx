@@ -1,3 +1,4 @@
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { gates } from '@/config/gates'
 import { disclaimers } from '@/config/disclaimers'
@@ -97,8 +98,8 @@ export default function ChooseYourGatePage() {
                     textTransform:'uppercase', textDecoration:'none', padding:'14px 24px',
                     transition:'all 220ms ease',
                   }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = `${gate.colorHex}22` }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = isGold || isPlatinum ? `${gate.colorHex}18` : 'rgba(255,255,255,0.04)' }}
+                  onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLAnchorElement).style.background = `${gate.colorHex}22` }}
+                  onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLAnchorElement).style.background = isGold || isPlatinum ? `${gate.colorHex}18` : 'rgba(255,255,255,0.04)' }}
                 >
                   {gate.cta} <ArrowRight size={14} />
                 </Link>

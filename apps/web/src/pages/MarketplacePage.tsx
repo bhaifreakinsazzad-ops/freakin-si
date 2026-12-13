@@ -3,7 +3,7 @@
  * 4-tab marketplace: Ready-Made Businesses, Websites & Apps, Tools & Assets, Custom AI Agents
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, type MouseEvent as ReactMouseEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
@@ -594,8 +594,8 @@ function WebsitesTab() {
               <Link to={cat.cta}
                 className="mt-1 self-start flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-xl transition-all"
                 style={{ border: '1px solid rgba(245,176,65,0.4)', color: 'var(--fsi-gold)', background: 'transparent' }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(245,176,65,0.1)' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
+                onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => { e.currentTarget.style.background = 'rgba(245,176,65,0.1)' }}
+                onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => { e.currentTarget.style.background = 'transparent' }}>
                 Request Build <ArrowRight size={13} />
               </Link>
             </motion.div>
@@ -669,8 +669,8 @@ function ToolsTab() {
                 <Link to={tool.cta}
                   className="mt-1 self-start flex items-center gap-1.5 text-sm font-semibold px-4 py-1.5 rounded-xl transition-all"
                   style={{ border: '1px solid rgba(245,176,65,0.4)', color: 'var(--fsi-gold)', background: 'transparent' }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'rgba(245,176,65,0.1)' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}>
+                  onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => { e.currentTarget.style.background = 'rgba(245,176,65,0.1)' }}
+                  onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => { e.currentTarget.style.background = 'transparent' }}>
                   Open Tool <ArrowRight size={13} />
                 </Link>
               )}
