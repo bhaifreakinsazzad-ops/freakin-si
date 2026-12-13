@@ -10,7 +10,9 @@ const PREVIEW_TOKENS = new Set(['preview-token', 'dev-token'])
 const LOCAL_TOKEN_PREFIX = 'local-auth:'
 
 function previewModeEnabled() {
-  return process.env.CLIENT_PREVIEW_MODE === 'true' || process.env.NODE_ENV !== 'production'
+  // Explicit opt-in only: preview tokens grant admin, so they must never
+  // work just because NODE_ENV is unset or non-production.
+  return process.env.CLIENT_PREVIEW_MODE === 'true'
 }
 
 function makePreviewAdmin() {
@@ -41,7 +43,7 @@ const authenticateToken = async (req, res, next) => {
   }
 
   try {
-    if (PREVIEW_TOKENS.has(token) || token.startsWith(LOCAL_TOKEN_PREFIX)) {
+    if (previewModeEnabled() && (PREVIEW_TOKENS.has(token) || token.startsWith(LOCAL_TOKEN_PREFIX))) {
       req.user = makePreviewAdmin()
       return next()
     }
