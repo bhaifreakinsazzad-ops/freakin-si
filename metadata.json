@@ -1,0 +1,6 @@
+{
+  "name": "Not Real Engine",
+  "description": "AI-powered business operating engine to build, fix, run, and grow your business with live AI diagnosis, 7-step launch roadmaps, CRM, service requests, and support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

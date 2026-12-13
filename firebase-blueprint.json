@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated founder workspace profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "JourneyStep": {
+      "title": "JourneyStep",
+      "description": "One of the 7 Launch Road milestones.",
+      "type": "object",
+      "properties": {
+        "stepNumber": { "type": "integer" },
+        "stepKey": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "progress": { "type": "integer" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "review", "approved"] },
+        "reviewState": { "type": "string", "enum": ["none", "submitted", "changes_requested", "approved"] },
+        "lastOutput": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stepNumber", "stepKey", "title", "description", "progress", "status", "reviewState", "createdAt", "updatedAt"]
+    },
+    "AssetItem": {
+      "title": "AssetItem",
+      "description": "Deliverable or AI artifact saved in the Asset Vault.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "content": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "in_review", "approved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "content", "status", "createdAt", "updatedAt"]
+    },
+    "ModuleRun": {
+      "title": "ModuleRun",
+      "description": "Execution log for one of the 52 AI modules.",
+      "type": "object",
+      "properties": {
+        "moduleId": { "type": "string" },
+        "moduleName": { "type": "string" },
+        "input": { "type": "string" },
+        "output": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["moduleId", "moduleName", "input", "output", "createdAt"]
+    },
+    "ReviewTicket": {
+      "title": "ReviewTicket",
+      "description": "Operator review submission for a Launch Road step or asset.",
+      "type": "object",
+      "properties": {
+        "stepId": { "type": "integer" },
+        "assetId": { "type": "string" },
+        "title": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "createdAt", "updatedAt"]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Support request thread.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "category": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "preferredContact": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "category", "priority", "preferredContact", "status", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Message inside a support thread.",
+      "type": "object",
+      "properties": {
+        "senderRole": { "type": "string", "enum": ["client", "admin"] },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderRole", "body", "createdAt"]
+    },
+    "CrmLead": {
+      "title": "CrmLead",
+      "description": "CRM lead record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "business": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "pending", "completed", "paused"] },
+        "valueUsd": { "type": "integer" },
+        "source": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "business", "status", "valueUsd", "source", "createdAt", "updatedAt"]
+    },
+    "CrmProject": {
+      "title": "CrmProject",
+      "description": "CRM delivery project.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "client": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "pending", "completed", "paused"] },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "dueDate": { "type": "string" },
+        "progress": { "type": "integer" },
+        "service": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "client", "status", "priority", "dueDate", "progress", "service", "createdAt", "updatedAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Service request or manual beta checkout order.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "businessName": { "type": "string" },
+        "amountUsd": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["manual", "bkash", "nagad", "bank_transfer"] },
+        "paymentReference": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "in_progress", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "serviceName", "customerName", "customerEmail", "amountUsd", "paymentMethod", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Workspace notification.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "AI Chat session metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "modeId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "modeId", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside an AI Chat session.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string" },
+        "modelName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "content", "createdAt"]
+    },
+    "BlueprintRecord": {
+      "title": "BlueprintRecord",
+      "description": "Generated Business Blueprint saved to cloud.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "niche": { "type": "string" },
+        "budget": { "type": "string" },
+        "jsonPayload": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "tagline", "niche", "budget", "jsonPayload", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private founder profile document."
+    },
+    "/users/{userId}/journey_steps/{stepId}": {
+      "schema": { "$ref": "#/entities/JourneyStep" },
+      "description": "User's 7 Launch Road milestones."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/AssetItem" },
+      "description": "User's saved Asset Vault deliverables."
+    },
+    "/users/{userId}/module_runs/{runId}": {
+      "schema": { "$ref": "#/entities/ModuleRun" },
+      "description": "History of executed AI modules."
+    },
+    "/users/{userId}/review_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/ReviewTicket" },
+      "description": "Deliverable review submissions."
+    },
+    "/users/{userId}/support_threads/{threadId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "Support tickets opened by user."
+    },
+    "/users/{userId}/support_threads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Messages inside a support ticket."
+    },
+    "/users/{userId}/crm_leads/{leadId}": {
+      "schema": { "$ref": "#/entities/CrmLead" },
+      "description": "User's CRM leads."
+    },
+    "/users/{userId}/crm_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CrmProject" },
+      "description": "User's CRM delivery projects."
+    },
+    "/users/{userId}/service_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "User's service requests and manual orders."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User's workspace notifications."
+    },
+    "/users/{userId}/chat_conversations/{convId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "User's AI Chat threads."
+    },
+    "/users/{userId}/chat_conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages in an AI Chat thread."
+    },
+    "/users/{userId}/blueprints/{blueprintId}": {
+      "schema": { "$ref": "#/entities/BlueprintRecord" },
+      "description": "Saved Business Blueprints."
+    }
+  }
+}

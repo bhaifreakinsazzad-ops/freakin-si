@@ -1,0 +1,390 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'sazzadsharifjyoti@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // 2. Entity validation helpers
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 600)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidJourneyStep(data) {
+      return data.stepNumber is int && data.stepNumber >= 1 && data.stepNumber <= 20 &&
+             data.stepKey is string && data.stepKey.size() >= 1 && data.stepKey.size() <= 50 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.progress is int && data.progress >= 0 && data.progress <= 100 &&
+             data.status in ['not_started', 'in_progress', 'review', 'approved'] &&
+             data.reviewState in ['none', 'submitted', 'changes_requested', 'approved'] &&
+             (!('lastOutput' in data) || (data.lastOutput is string && data.lastOutput.size() <= 100000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAssetItem(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 80 &&
+             data.content is string && data.content.size() <= 100000 &&
+             data.status in ['draft', 'in_review', 'approved'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidModuleRun(data) {
+      return data.moduleId is string && data.moduleId.size() >= 1 && data.moduleId.size() <= 50 &&
+             data.moduleName is string && data.moduleName.size() >= 1 && data.moduleName.size() <= 160 &&
+             data.input is string && data.input.size() <= 10000 &&
+             data.output is string && data.output.size() <= 100000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidReviewTicket(data) {
+      return (!('stepId' in data) || (data.stepId is int && data.stepId >= 1 && data.stepId <= 20)) &&
+             (!('assetId' in data) || (data.assetId is string && data.assetId.size() <= 128)) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 2000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportThread(data) {
+      return data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 250 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+             data.priority in ['low', 'medium', 'high', 'urgent'] &&
+             data.preferredContact is string && data.preferredContact.size() >= 1 && data.preferredContact.size() <= 50 &&
+             data.status in ['open', 'in_progress', 'resolved'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSupportMessage(data) {
+      return data.senderRole in ['client', 'admin'] &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 10000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCrmLead(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.business is string && data.business.size() >= 1 && data.business.size() <= 200 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 60)) &&
+             data.status in ['active', 'pending', 'completed', 'paused'] &&
+             data.valueUsd is int && data.valueUsd >= 0 && data.valueUsd <= 100000000 &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 100 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 10000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCrmProject(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.client is string && data.client.size() >= 1 && data.client.size() <= 160 &&
+             data.status in ['active', 'pending', 'completed', 'paused'] &&
+             data.priority in ['high', 'medium', 'low'] &&
+             data.dueDate is string && data.dueDate.size() >= 1 && data.dueDate.size() <= 40 &&
+             data.progress is int && data.progress >= 0 && data.progress <= 100 &&
+             data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidServiceOrder(data) {
+      return data.serviceId is string && data.serviceId.size() >= 1 && data.serviceId.size() <= 80 &&
+             data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 200 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 160 &&
+             data.customerEmail is string && data.customerEmail.size() >= 1 && data.customerEmail.size() <= 200 &&
+             (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 60)) &&
+             (!('businessName' in data) || (data.businessName is string && data.businessName.size() <= 200)) &&
+             data.amountUsd is int && data.amountUsd >= 0 && data.amountUsd <= 10000000 &&
+             data.paymentMethod in ['manual', 'bkash', 'nagad', 'bank_transfer'] &&
+             (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 200)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 5000)) &&
+             data.status in ['pending_review', 'approved', 'in_progress', 'completed'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 1000 &&
+             data.read is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatConversation(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.modeId is string && data.modeId.size() >= 1 && data.modeId.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data) {
+      return data.role in ['user', 'assistant'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 100000 &&
+             (!('modelName' in data) || (data.modelName is string && data.modelName.size() <= 80)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidBlueprintRecord(data) {
+      return data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 200 &&
+             data.tagline is string && data.tagline.size() <= 400 &&
+             (!('niche' in data) || (data.niche is string && data.niche.size() <= 120)) &&
+             (!('budget' in data) || (data.budget is string && data.budget.size() <= 120)) &&
+             data.jsonPayload is string && data.jsonPayload.size() >= 2 && data.jsonPayload.size() <= 100000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 3. Admins registry (read-only for self check, no client writes)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && request.auth.uid == adminId;
+      allow list, write: if false;
+    }
+
+    // 4. User Profile & Scoped Subcollections
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Launch Road steps
+      match /journey_steps/{stepId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(stepId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(stepId) &&
+                         incoming().keys().hasAll(['stepNumber', 'stepKey', 'title', 'description', 'progress', 'status', 'reviewState', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['stepNumber', 'stepKey', 'title', 'description', 'progress', 'status', 'reviewState', 'lastOutput', 'createdAt', 'updatedAt']) &&
+                         isValidJourneyStep(incoming());
+        allow update: if (isOwner(userId) || isAdmin()) && isValidId(stepId) &&
+                         incoming().stepNumber == existing().stepNumber &&
+                         incoming().stepKey == existing().stepKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidJourneyStep(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progress', 'status', 'reviewState', 'lastOutput', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Asset Vault
+      match /assets/{assetId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(assetId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(assetId) &&
+                         incoming().keys().hasAll(['title', 'type', 'content', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'type', 'content', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidAssetItem(incoming());
+        allow update: if (isOwner(userId) || isAdmin()) && isValidId(assetId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidAssetItem(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'content', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(assetId);
+      }
+
+      // AI Module Runs
+      match /module_runs/{runId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(runId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(runId) &&
+                         incoming().keys().hasAll(['moduleId', 'moduleName', 'input', 'output', 'createdAt']) &&
+                         incoming().keys().hasOnly(['moduleId', 'moduleName', 'input', 'output', 'createdAt']) &&
+                         isValidModuleRun(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(runId);
+      }
+
+      // Deliverable Review Tickets
+      match /review_tickets/{ticketId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(ticketId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(ticketId) &&
+                         incoming().keys().hasAll(['title', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['stepId', 'assetId', 'title', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+                         isValidReviewTicket(incoming());
+        allow update: if (isOwner(userId) || isAdmin()) && isValidId(ticketId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidReviewTicket(incoming()) &&
+                         (isAdmin() || existing().status == 'pending') &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Support Threads & Messages
+      match /support_threads/{threadId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(threadId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(threadId) &&
+                         incoming().keys().hasAll(['subject', 'category', 'priority', 'preferredContact', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['subject', 'category', 'priority', 'preferredContact', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidSupportThread(incoming());
+        allow update: if (isOwner(userId) || isAdmin()) && isValidId(threadId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSupportThread(incoming()) &&
+                         (isAdmin() || existing().status != 'resolved') &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'priority', 'updatedAt']);
+        allow delete: if false;
+
+        match /messages/{messageId} {
+          allow get: if (isOwner(userId) || isAdmin()) && isValidId(messageId);
+          allow list: if isOwner(userId) || isAdmin();
+          allow create: if (isOwner(userId) || isAdmin()) && isValidId(messageId) &&
+                           incoming().keys().hasAll(['senderRole', 'body', 'createdAt']) &&
+                           incoming().keys().hasOnly(['senderRole', 'body', 'createdAt']) &&
+                           isValidSupportMessage(incoming()) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/support_threads/$(threadId));
+          allow update, delete: if false;
+        }
+      }
+
+      // CRM Leads
+      match /crm_leads/{leadId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(leadId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(leadId) &&
+                         incoming().keys().hasAll(['name', 'business', 'status', 'valueUsd', 'source', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'business', 'email', 'phone', 'status', 'valueUsd', 'source', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidCrmLead(incoming());
+        allow update: if isOwner(userId) && isValidId(leadId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCrmLead(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'business', 'email', 'phone', 'status', 'valueUsd', 'source', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(leadId);
+      }
+
+      // CRM Projects
+      match /crm_projects/{projectId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(projectId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(projectId) &&
+                         incoming().keys().hasAll(['title', 'client', 'status', 'priority', 'dueDate', 'progress', 'service', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'client', 'status', 'priority', 'dueDate', 'progress', 'service', 'createdAt', 'updatedAt']) &&
+                         isValidCrmProject(incoming());
+        allow update: if isOwner(userId) && isValidId(projectId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCrmProject(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'client', 'status', 'priority', 'dueDate', 'progress', 'service', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      // Service Requests & Manual Orders
+      match /service_orders/{orderId} {
+        allow get: if (isOwner(userId) || isAdmin()) && isValidId(orderId);
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidId(orderId) &&
+                         incoming().keys().hasAll(['serviceId', 'serviceName', 'customerName', 'customerEmail', 'amountUsd', 'paymentMethod', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['serviceId', 'serviceName', 'customerName', 'customerEmail', 'customerPhone', 'businessName', 'amountUsd', 'paymentMethod', 'paymentReference', 'notes', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().status == 'pending_review' &&
+                         isValidServiceOrder(incoming());
+        allow update: if (isOwner(userId) || isAdmin()) && isValidId(orderId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidServiceOrder(incoming()) &&
+                         (isAdmin() || existing().status != 'completed') &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Workspace Notifications
+      match /notifications/{notifId} {
+        allow get: if isOwner(userId) && isValidId(notifId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().keys().hasAll(['title', 'body', 'read', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'body', 'read', 'createdAt', 'updatedAt']) &&
+                         isValidNotification(incoming());
+        allow update: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidNotification(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(notifId);
+      }
+
+      // AI Chat Conversations & Messages
+      match /chat_conversations/{convId} {
+        allow get: if isOwner(userId) && isValidId(convId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(convId) &&
+                         incoming().keys().hasAll(['title', 'modeId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'modeId', 'createdAt', 'updatedAt']) &&
+                         isValidChatConversation(incoming());
+        allow update: if isOwner(userId) && isValidId(convId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidChatConversation(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'modeId', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(convId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(messageId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidId(messageId) &&
+                           incoming().keys().hasAll(['role', 'content', 'createdAt']) &&
+                           incoming().keys().hasOnly(['role', 'content', 'modelName', 'createdAt']) &&
+                           isValidChatMessage(incoming()) &&
+                           exists(/databases/$(database)/documents/users/$(userId)/chat_conversations/$(convId));
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(messageId);
+        }
+      }
+
+      // Saved Business Blueprints
+      match /blueprints/{blueprintId} {
+        allow get: if isOwner(userId) && isValidId(blueprintId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(blueprintId) &&
+                         incoming().keys().hasAll(['businessName', 'tagline', 'jsonPayload', 'createdAt']) &&
+                         incoming().keys().hasOnly(['businessName', 'tagline', 'niche', 'budget', 'jsonPayload', 'createdAt']) &&
+                         isValidBlueprintRecord(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(blueprintId);
+      }
+    }
+  }
+}
