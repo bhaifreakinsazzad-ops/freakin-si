@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useLang } from '@/contexts/LanguageContext'
-import { authApi, subscriptionApi } from '@/lib/api'
+import { brand } from '@/config/brand'
+import { authApi, subscriptionApi, adminApi } from '@/lib/api'
 import { MessageSquare, Image, Wrench, CreditCard, Crown, TrendingUp, Calendar, Zap, Briefcase, Store, Sparkles, ArrowRight, Shield, Target, FileText, ChevronRight } from 'lucide-react'
 import { cn, getSubscriptionBadge, formatDate } from '@/lib/utils'
 
@@ -10,6 +11,8 @@ export default function DashboardPage() {
   const { user, refreshUser, updateUser } = useAuth()
   const { t } = useLang()
   const [payments, setPayments] = useState<any[]>([])
+  const [overview, setOverview] = useState<any>(null)
+  const [systemStatus, setSystemStatus] = useState<any>(null)
   const [editName, setEditName] = useState(false)
   const [newName, setNewName] = useState(user?.name || '')
   const [savingName, setSavingName] = useState(false)
@@ -17,6 +20,8 @@ export default function DashboardPage() {
   useEffect(() => {
     refreshUser()
     subscriptionApi.getMyPayments().then(r => setPayments(r.data.payments.slice(0, 3))).catch(() => {})
+    fetch('/api/health').then(r => r.json()).then(setSystemStatus).catch(() => {})
+    adminApi.getOverview().then(r => setOverview(r.data)).catch(() => {})
   }, [])
 
   const saveName = async () => {
@@ -60,15 +65,46 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2 mb-1">
               <Shield size={14} style={{ color: '#c9a449' }} />
               <span style={{ fontSize:11, fontFamily:"'Montserrat',sans-serif", fontWeight:700, letterSpacing:'0.12em', textTransform:'uppercase', color:'#c9a449' }}>
-                Divorcing The Game™
+                {brand.brandName}
               </span>
             </div>
-            <h1 className="font-display font-bold" style={{ fontSize:'1.75rem', color:'#f5f0e8' }}>Legacy Dashboard</h1>
-            <p className="text-sm mt-0.5" style={{ color:'var(--bs-steel)' }}>Welcome home, {user.name}. Your vision becomes structure here.</p>
+            <h1 className="font-display font-bold" style={{ fontSize:'1.75rem', color:'#f5f0e8' }}>Dashboard</h1>
+            <p className="text-sm mt-0.5" style={{ color:'var(--bs-steel)' }}>Welcome home, {user.name}. Your work becomes structure here.</p>
           </div>
           <span className={cn('px-3 py-1.5 rounded-full text-sm font-bold', getSubscriptionBadge(user.subscription))}>
             {subLabel}
           </span>
+        </div>
+
+        {/* System status + quick actions */}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: 'AI mode', value: systemStatus?.ai?.mode === 'live' ? `live · ${systemStatus?.ai?.provider || 'provider'}` : 'demo', color: '#22d3ee' },
+            { label: 'DB mode', value: systemStatus?.database?.mode || 'memdb', color: '#c9a449' },
+            { label: 'Production', value: systemStatus?.productionReady ? 'ready' : 'not ready', color: systemStatus?.productionReady ? '#22c55e' : '#f59e0b' },
+            { label: 'Missing', value: systemStatus?.missingRequired?.length ? systemStatus.missingRequired.join(', ') : 'none', color: '#94a3b8' },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-[rgba(201,201,201,0.14)] p-4" style={{ background: 'linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))' }}>
+              <p style={{ fontSize:10, fontFamily:"'Montserrat',sans-serif", fontWeight:700, letterSpacing:'0.10em', textTransform:'uppercase', color:'var(--bs-steel)', marginBottom:6 }}>{item.label}</p>
+              <p style={{ fontSize:13, fontWeight:700, color:item.color }}>{item.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {[
+            { label: 'Create Business', to: '/create', icon: Sparkles },
+            { label: 'Run Fixer', to: '/fixer', icon: Wrench },
+            { label: 'Service Request', to: '/requests', icon: Briefcase },
+            { label: 'Support', to: '/support', icon: MessageSquare },
+            { label: 'Marketplace', to: '/marketplace', icon: Store },
+            { label: 'Manual Payment', to: '/payment', icon: CreditCard },
+          ].map(({ label, to, icon: Icon }) => (
+            <Link key={label} to={to} className="rounded-xl border border-[rgba(201,201,201,0.14)] p-4" style={{ background: 'linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))' }}>
+              <Icon size={18} style={{ color: '#c9a449', marginBottom: 10 }} />
+              <p style={{ fontSize:13, fontWeight:700, color:'#f5f0e8' }}>{label}</p>
+            </Link>
+          ))}
         </div>
 
         {/* Founder Status Cards */}
@@ -143,12 +179,12 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        {/* Black Sheep Platform Overview */}
+        {/* Platform Overview */}
         <div className="rounded-2xl p-5 space-y-4"
           style={{ background:'linear-gradient(135deg,rgba(181,18,27,0.08),rgba(201,164,73,0.04))', border:'1px solid rgba(201,164,73,0.22)' }}>
           <div className="flex items-center justify-between">
             <h2 className="font-bold flex items-center gap-2 text-sm" style={{ color:'#c9a449', fontFamily:"'Montserrat',sans-serif", letterSpacing:'0.05em', textTransform:'uppercase' }}>
-              <Shield size={14} style={{ color:'#c9a449' }} /> Black Sheep Platform
+              <Shield size={14} style={{ color:'#c9a449' }} /> {brand.brandName}
             </h2>
             <Link to="/builder" className="text-xs flex items-center gap-1" style={{ color:'var(--bs-steel)' }}>
               Uncover My Gold <ArrowRight size={12} />
@@ -302,7 +338,31 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+
+        {overview && (
+          <div className="rounded-xl border border-[rgba(201,201,201,0.14)] p-6" style={{ background: 'linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))' }}>
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <h2 style={{ fontSize:13, fontWeight:700, letterSpacing:'0.10em', textTransform:'uppercase', color:'#c9a449' }}>Live overview</h2>
+              <span style={{ color:'var(--bs-steel)', fontSize:12 }}>{overview.mode}</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+              <Stat label="Support tickets" value={overview.support_tickets?.total ?? 0} />
+              <Stat label="Orders" value={overview.orders?.total ?? 0} />
+              <Stat label="Service requests" value={overview.service_requests?.total ?? 0} />
+              <Stat label="Businesses" value={overview.businesses?.total ?? 0} />
+            </div>
+          </div>
+        )}
       </div>
+    </div>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded-xl border border-[rgba(201,201,201,0.12)] p-4">
+      <p style={{ fontSize:10, fontFamily:"'Montserrat',sans-serif", fontWeight:700, letterSpacing:'0.10em', textTransform:'uppercase', color:'var(--bs-steel)', marginBottom:6 }}>{label}</p>
+      <p style={{ fontSize:20, fontWeight:700, color:'#f5f0e8' }}>{value}</p>
     </div>
   )
 }

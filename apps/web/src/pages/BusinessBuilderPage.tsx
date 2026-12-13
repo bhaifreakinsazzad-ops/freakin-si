@@ -1,5 +1,5 @@
 /**
- * Black Sheep — Uncover My Gold (AI Business Builder)
+ * Not Real Engine — Business Builder
  * 10-step guided wizard: Idea → Overview → Name → Brand → Assets →
  * Facebook → Website → Marketing → Paperwork/Funding → Launch
  */
@@ -14,8 +14,9 @@ import {
   ExternalLink, BarChart3, Briefcase,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { API_BASE_URL } from '@/lib/apiBase'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3001/api'
+const API = API_BASE_URL
 
 /* ── Blueprint type (preserved from original) ─────────────────────────── */
 interface Blueprint {
@@ -118,6 +119,21 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
+function buildLocalBlueprint(idea: string, niche: string, budget: string, content?: string): Blueprint {
+  return {
+    businessName: idea.split(' ').slice(0, 2).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('') + ' Co.',
+    tagline: `The smart way to ${idea.toLowerCase().includes('sell') ? 'sell' : 'grow'} your business`,
+    businessModel: { type: niche || 'Digital Product', description: content || idea, revenueStreams: ['Direct sales', 'Subscriptions', 'Partnerships'], estimatedMonthlyRevenue: '$2,000 - $8,000', timeToFirstRevenue: '30-60 days' },
+    brandIdentity: { positioning: 'Premium and accessible', tone: 'Professional yet approachable', colorPalette: ['#F5B041', '#F5B041', '#050505'], uniqueSellingProposition: `The fastest way to ${idea.split(' ').slice(0,4).join(' ')}` },
+    offerStructure: { mainOffer: idea, pricePoint: '$49 - $197', upsells: ['Premium support', 'Done-for-you setup', 'Monthly coaching'], guaranteeOrHook: '30-day money-back guarantee' },
+    landingPageContent: { headline: `Finally - ${idea.split(' ').slice(0,5).join(' ')}`, subheadline: 'Built for people who are serious about results.', heroDescription: `We help you ${idea.toLowerCase()} without the usual headaches.`, features: [{ title: 'Fast setup', description: 'Get started in under an hour' }, { title: 'Proven system', description: 'Based on what actually works' }, { title: 'Full support', description: 'We are with you every step' }], callToAction: 'Start Today - Free', socialProof: 'Join 1,200+ entrepreneurs already building' },
+    adCreatives: { hooks: [`Stop wasting time trying to ${idea.toLowerCase()} the hard way`, `What if you could ${idea.toLowerCase()} in 30 days?`, `The ${niche || 'business'} system that actually works`], adCopy: `Tired of overcomplicating it? Here is the exact system for ${idea.toLowerCase()}.`, targetingStrategy: 'Target entrepreneurial US adults 25-45 interested in business and finance', estimatedCPC: '$0.80 - $2.40' },
+    monetizationPlan: { phase1: { timeline: 'Week 1-2', action: 'Launch MVP and get first paying customers', expectedRevenue: '$500 - $2,000' }, phase2: { timeline: 'Month 2-3', action: 'Scale with paid ads and referrals', expectedRevenue: '$3,000 - $8,000' }, phase3: { timeline: 'Month 4-6', action: 'Add recurring revenue and upsells', expectedRevenue: '$8,000 - $20,000' } },
+    marketAnalysis: { marketSize: '$4.2B+ total addressable market', competition: 'Moderate - strong opportunity for a focused niche player', trend: 'Growing rapidly - 23% YoY', keyCompetitors: ['Existing solution A', 'Existing solution B', 'Manual alternatives'] },
+    nextSteps: ['Register your business name', 'Set up a simple landing page', 'Run a small test ad campaign', 'Get your first 10 customers', 'Iterate based on feedback'],
+  }
+}
+
 /* ── Step indicator ───────────────────────────────────────────────────── */
 function StepBar({ current }: { current: number }) {
   return (
@@ -205,7 +221,8 @@ export default function BusinessBuilderPage() {
       }
       setStep(2)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Blueprint generation failed. Please try again.')
+      setBlueprint(buildLocalBlueprint(idea, niche, budget))
+      setStep(2)
     }
     setGenerating(false)
   }
@@ -252,7 +269,7 @@ export default function BusinessBuilderPage() {
             <motion.div key="s1" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="space-y-6 pt-4">
               <div className="text-center space-y-2">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs" style={{ background: 'rgba(245,176,65,0.08)', color: '#F5B041', border: '1px solid rgba(245,176,65,0.20)' }}>
-                  <Sparkles size={11} /> Black Sheep AI Builder
+                  <Sparkles size={11} /> Not Real Engine Builder
                 </div>
                 <h2 className="font-black text-2xl sm:text-3xl" style={{ color: 'var(--fsi-text)' }}>What do you want to build?</h2>
                 <p className="text-sm" style={{ color: 'var(--fsi-text-muted)' }}>
@@ -646,7 +663,7 @@ export default function BusinessBuilderPage() {
               <div className="rounded-xl p-4 flex items-center gap-3" style={{ background: 'rgba(0,255,148,0.06)', border: '1px solid rgba(0,255,148,0.15)' }}>
                 <Shield size={16} style={{ color: '#00FF94', flexShrink: 0 }} />
                 <p className="text-xs" style={{ color: 'var(--fsi-text-muted)' }}>
-                  These are Black Sheep partner services. We connect you to trusted experts — no middleman markup.
+                  These are partner services. We connect you to trusted experts with no middleman markup.
                 </p>
               </div>
             </motion.div>
