@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, type MouseEvent as ReactMouseEvent } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import {
@@ -98,8 +98,8 @@ export default function HubPage() {
             textDecoration: 'none',
             transition: 'opacity 0.2s',
           }}
-          onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
-          onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+          onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.opacity = '0.85')}
+          onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.opacity = '1')}
         >
           Start Building <ArrowRight size={13} />
         </Link>
@@ -897,8 +897,8 @@ export default function HubPage() {
                 textDecoration: 'none',
                 transition: 'opacity 0.2s',
               }}
-              onMouseEnter={e => (e.currentTarget.style.opacity = '0.85')}
-              onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
+              onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.opacity = '0.85')}
+              onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => (e.currentTarget.style.opacity = '1')}
             >
               Start with AI Builder <ArrowRight size={16} />
             </Link>

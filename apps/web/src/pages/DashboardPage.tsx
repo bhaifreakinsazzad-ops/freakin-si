@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type MouseEvent as ReactMouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useLang } from '@/contexts/LanguageContext'
@@ -169,8 +169,8 @@ export default function DashboardPage() {
             <Link key={label} to={action}
               className="rounded-xl p-4 transition-all group"
               style={{ background:'linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02))', border:'1px solid rgba(201,201,201,0.14)', backdropFilter:'blur(12px)' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = `${colorHex}40` }}
-              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(201,201,201,0.14)' }}
+              onMouseEnter={(e: ReactMouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = `${colorHex}40` }}
+              onMouseLeave={(e: ReactMouseEvent<HTMLAnchorElement>) => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(201,201,201,0.14)' }}
             >
               <Icon size={20} style={{ color: colorHex, marginBottom: 12 }} />
               <p className="font-medium text-sm" style={{ color:'#f5f0e8' }}>{label}</p>
