@@ -36,6 +36,8 @@ const allowedOrigins = new Set([
   'https://black-sheep.company',
   'https://www.black-sheep.company',
   'https://powered-by-bhaisazzad.online',
+  'https://dhandabuzz.online',
+  'https://www.dhandabuzz.online',
 ]);
 
 for (const extraOrigin of String(process.env.ADDITIONAL_ALLOWED_ORIGINS || '').split(',')) {

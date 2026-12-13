@@ -12,7 +12,7 @@ function makeToken(userId, email) {
 }
 
 function sanitizeUser(user) {
-  const { password, ...safe } = user;
+  const { password, password_hash, ...safe } = user;
   return safe;
 }
 
@@ -73,7 +73,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    const valid = await bcrypt.compare(password, user.password);
+    const valid = await bcrypt.compare(password, user.password_hash || user.password || '');
     if (!valid) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -126,7 +126,7 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     const { currentPassword, newPassword } = req.body;
     const user = await db.getUserById(req.user.id);
 
-    const valid = await bcrypt.compare(currentPassword, user.password);
+    const valid = await bcrypt.compare(currentPassword, user.password_hash || user.password || '');
     if (!valid) return res.status(401).json({ error: 'Current password is incorrect' });
     if (newPassword.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
 

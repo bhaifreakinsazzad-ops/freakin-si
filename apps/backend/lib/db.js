@@ -64,13 +64,26 @@ async function getUserById(id) {
   return querySingle('profiles', 'id', normalized)
 }
 
+function toUsersRow(record) {
+  // The users table stores the credential in password_hash (NOT NULL,
+  // migration 002); callers pass it as `password`.
+  const { password, ...row } = record
+  if (password !== undefined && row.password_hash === undefined) {
+    row.password_hash = password
+  }
+  return row
+}
+
 async function addUser(user) {
   if (!hasSupabase) {
+    if (user.password !== undefined && user.password_hash === undefined) {
+      user.password_hash = user.password
+    }
     memdb.addUser(user)
     return user
   }
 
-  const { data, error } = await client.from('users').insert(user).select().single()
+  const { data, error } = await client.from('users').insert(toUsersRow(user)).select().single()
   if (error) throw error
   return data
 }
@@ -80,10 +93,11 @@ async function updateUser(id, patch) {
     const user = memdb.getUserById(id)
     if (!user) return null
     Object.assign(user, patch)
+    if (patch.password !== undefined) user.password_hash = patch.password
     return user
   }
 
-  const { data, error } = await client.from('users').update(patch).eq('id', id).select().single()
+  const { data, error } = await client.from('users').update(toUsersRow(patch)).eq('id', id).select().single()
   if (error) throw error
   return data
 }
