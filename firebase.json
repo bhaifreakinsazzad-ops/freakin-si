@@ -1,7 +1,7 @@
 {
   "firestore": [
     {
-      "database": "ai-studio-android-freakins-64a17055-ed6e-4c48-8e9e-8443e87dc65a",
+      "database": "ai-studio-android-freakins-da129074-c5ac-4b20-8622-abbd64bfb81f",
       "rules": "firestore.rules"
     }
   ],
